@@ -1,0 +1,1172 @@
+
+:root{
+  --bg:#f2f6fc;
+  --surface:#ffffff;
+  --surface-2:#eaf0f9;
+  --line:#cbd6e8;
+  --fg:#121a33;
+  --muted:#58647f;
+  --red:#d42a47;
+  --blue:#1f72c4;
+  --yellow:#ffc72c;
+  --green:#147a44;
+  --on-red:#fff;
+  --on-blue:#fff;
+  --on-yellow:#1b1500;
+  --on-green:#fff;
+  --shadow:rgba(10,22,60,.20);
+  --edge:rgba(10,22,60,.09);
+  --hi:rgba(255,255,255,.95);
+  color-scheme:light;
+  --display:var(--font-fredoka),"Trebuchet MS",system-ui,sans-serif;
+  --body:var(--font-figtree),system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:var(--font-mono),ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+:root[data-theme="dark"]{
+  --bg:#0e1424;
+  --surface:#17203a;
+  --surface-2:#202b48;
+  --line:#2c3858;
+  --fg:#edf2ff;
+  --muted:#9aa7c7;
+  --red:#ff5570;
+  --blue:#4da3f5;
+  --yellow:#ffd34d;
+  --green:#2fbf73;
+  --on-red:#2a0510;
+  --on-blue:#04182c;
+  --on-yellow:#1b1500;
+  --on-green:#03200f;
+  --shadow:rgba(0,0,0,.42);
+  --edge:rgba(0,0,0,.34);
+  --hi:rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1424;
+    --surface:#17203a;
+    --surface-2:#202b48;
+    --line:#2c3858;
+    --fg:#edf2ff;
+    --muted:#9aa7c7;
+    --red:#ff5570;
+    --blue:#4da3f5;
+    --yellow:#ffd34d;
+    --green:#2fbf73;
+    --on-red:#2a0510;
+    --on-blue:#04182c;
+    --on-yellow:#1b1500;
+    --on-green:#03200f;
+    --shadow:rgba(0,0,0,.42);
+  --edge:rgba(0,0,0,.34);
+  --hi:rgba(255,255,255,.06);
+    color-scheme:dark;
+  }
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  color:var(--fg);
+  background:var(--bg);
+  font-family:var(--body);
+  font-size:17px;
+  line-height:1.6;
+  padding:0 max(18px,env(safe-area-inset-right,0px)) 48px max(18px,env(safe-area-inset-left,0px));
+}
+
+/* The page is a baseplate: a fixed layer of studs, painted once */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:radial-gradient(circle,var(--surface-2) 0 6px,transparent 7px);
+  background-size:34px 34px;
+}
+
+a{color:inherit}
+button{font:inherit}
+a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1120px;margin:auto}
+.mono{
+  font-family:var(--mono);
+  font-size:.74rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+
+h1,h2,h3{
+  margin:0;
+  font-family:var(--display);
+  line-height:1.05;
+  font-weight:700;
+}
+
+/* ---------- Brick primitives ----------
+   A stud is a cylinder: a darker body with a lighter top face.
+   Both are drawn with masks, so one element can carry any number of studs
+   and the page needs no extra markup or images. */
+
+:root{
+  --m-body:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 10'%3E%3Cellipse cx='14' cy='4.4' rx='8' ry='3.6'/%3E%3Crect x='6' y='4.4' width='16' height='6'/%3E%3C/svg%3E");
+  --m-top:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 10'%3E%3Cellipse cx='14' cy='3.6' rx='8' ry='3.6'/%3E%3C/svg%3E");
+}
+
+.project,.timeline-item,.spec,.skill-group,.channel,.section-number,.step,.btn,.hl,.plate,.build .brick.t{
+  --sh:10px;
+  --sp:28px;
+  --sx:12px;
+}
+
+.project::before,.project::after,
+.timeline-item::before,.timeline-item::after,
+.spec::before,.spec::after,
+.skill-group::before,.skill-group::after,
+.channel::before,.channel::after,
+.section-number::before,.section-number::after,
+.step::before,.step::after,
+.btn::before,.btn::after,
+.hl::before,.hl::after,
+.plate::before,.plate::after,
+.build .brick.t::before,.build .brick.t::after{
+  content:"";
+  position:absolute;
+  left:var(--sx);
+  right:var(--sx);
+  top:calc(var(--sh) * -1 + 1px);
+  height:var(--sh);
+  pointer-events:none;
+  -webkit-mask-position:50% 0;mask-position:50% 0;
+  -webkit-mask-size:var(--sp) 100%;mask-size:var(--sp) 100%;
+  -webkit-mask-repeat:space;mask-repeat:space;
+}
+
+.project::before,.timeline-item::before,.spec::before,.skill-group::before,.channel::before,
+.section-number::before,.step::before,.btn::before,.hl::before,.plate::before,.build .brick.t::before{
+  -webkit-mask-image:var(--m-body);mask-image:var(--m-body);
+}
+
+.project::after,.timeline-item::after,.spec::after,.skill-group::after,.channel::after,
+.section-number::after,.step::after,.btn::after,.hl::after,.plate::after,.build .brick.t::after{
+  -webkit-mask-image:var(--m-top);mask-image:var(--m-top);
+}
+
+/* Browsers without mask support simply show no studs */
+@supports ((mask-image:none) or (-webkit-mask-image:none)){
+  .project::before,.project::after,
+  .timeline-item::before,.timeline-item::after,
+  .spec::before,.spec::after,
+  .skill-group::before,.skill-group::after,
+  .channel::before,.channel::after,
+  .section-number::before,.section-number::after,
+  .step::before,.step::after,
+  .btn::before,.btn::after,
+  .hl::before,.hl::after,
+  .plate::before,.plate::after,
+  .build .brick.t::before,.build .brick.t::after{
+    background:var(--c);
+  }
+}
+
+@supports (color:color-mix(in srgb,red,blue)){
+  .project::before,.timeline-item::before,.spec::before,.skill-group::before,.channel::before,
+  .section-number::before,.step::before,.btn::before,.hl::before,.plate::before,.build .brick.t::before{
+    background:color-mix(in srgb,var(--c) 80%,#000);
+  }
+
+  .project::after,.timeline-item::after,.spec::after,.skill-group::after,.channel::after,
+  .section-number::after,.step::after,.btn::after,.hl::after,.plate::after,.build .brick.t::after{
+    background:color-mix(in srgb,var(--c) 88%,#fff);
+  }
+}
+
+/* White bricks: shaded faces instead of outlines */
+.project,.timeline-item,.spec,.channel,.hero-card{
+  background:var(--surface);
+  box-shadow:
+    inset 0 -6px 0 var(--edge),
+    inset 0 2px 0 var(--hi),
+    0 0 0 1.5px var(--line),
+    0 6px 0 var(--shadow);
+}
+
+/* ---------- Header ---------- */
+
+.top{
+  position:sticky;
+  top:0;
+  padding-top:env(safe-area-inset-top,0px);
+  z-index:20;
+  background:var(--bg);
+  border-bottom:1.5px solid var(--line);
+  transition:transform .32s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease;
+}
+
+.top.scrolled{box-shadow:0 4px 0 var(--shadow)}
+.top.hide:not(:focus-within){transform:translateY(-100%)}
+
+.top-row{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+  padding:10px 0 7px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  font-family:var(--display);
+  font-weight:700;
+  font-size:1.3rem;
+}
+
+.brand-mark{
+  width:24px;
+  height:15px;
+  background:var(--red);
+  border-radius:4px;
+  position:relative;
+  box-shadow:0 3px 0 var(--shadow);
+}
+
+.brand-mark::before{
+  content:"";
+  position:absolute;
+  width:11px;
+  height:7px;
+  left:6px;
+  top:-6px;
+  background:var(--red);
+  border-radius:5px 5px 0 0;
+}
+
+.nav{
+  display:flex;
+  gap:4px;
+  margin-left:auto;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+
+.nav::-webkit-scrollbar{display:none}
+
+.nav a{
+  white-space:nowrap;
+  text-decoration:none;
+  color:var(--muted);
+  padding:6px 10px;
+  border-radius:6px;
+  transition:color .2s ease,background-color .2s ease;
+}
+
+.nav a:hover,
+.nav a.active{
+  color:var(--on-yellow);
+  background:var(--yellow);
+}
+
+.theme{
+  width:36px;
+  height:36px;
+  border:0;
+  border-radius:7px;
+  background:var(--surface);
+  color:var(--fg);
+  cursor:pointer;
+  box-shadow:inset 0 -3px 0 var(--edge),0 0 0 1.5px var(--line),0 3px 0 var(--shadow);
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+
+/* Scroll progress: seven small bricks, each in the colour of its section */
+.progress{
+  height:7px;
+  display:flex;
+  gap:4px;
+  padding-bottom:7px;
+  box-sizing:content-box;
+}
+
+.progress i{
+  flex:1;
+  border-radius:2px;
+  background:var(--line);
+  transition:background-color .35s ease;
+}
+
+.progress i:nth-child(1){--k:var(--red)}
+.progress i:nth-child(2){--k:var(--blue)}
+.progress i:nth-child(3){--k:var(--red)}
+.progress i:nth-child(4){--k:var(--yellow)}
+.progress i:nth-child(5){--k:var(--green)}
+.progress i:nth-child(6){--k:var(--blue)}
+.progress i:nth-child(7){--k:var(--red)}
+.progress i.on{background:var(--k)}
+
+/* ---------- Hero ---------- */
+
+.hero{
+  min-height:calc(100vh - 80px);
+  display:grid;
+  align-items:center;
+  grid-template-columns:1.15fr .85fr;
+  gap:60px;
+  padding:80px 0 100px;
+}
+
+.hero h1{
+  font-size:clamp(3.4rem,5.8vw,5.6rem);
+  letter-spacing:-.04em;
+}
+
+.hero h1 span{display:block}
+
+/* A word set on its own brick */
+.hl{
+  --c:var(--red);
+  --sh:.17em;
+  --sp:.64em;
+  --sx:.14em;
+  position:relative;
+  display:inline-block;
+  background:var(--red);
+  color:var(--on-red);
+  padding:0 .16em .03em;
+  border-radius:.1em;
+  box-shadow:
+    inset 0 -.08em 0 rgba(0,0,0,.18),
+    inset 0 .03em 0 rgba(255,255,255,.28),
+    0 .07em 0 var(--shadow);
+}
+
+.hero h1 .hl{
+  display:block;
+  width:fit-content;
+  margin:.2em 0 .12em;
+}
+
+.hero-copy{
+  max-width:650px;
+  margin-top:24px;
+  font-size:1.15rem;
+  color:var(--muted);
+}
+
+.hero-copy strong{color:var(--fg)}
+
+.cta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:38px;
+}
+
+.btn{
+  --c:var(--surface);
+  --sh:8px;
+  --sp:30px;
+  --sx:10px;
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:48px;
+  padding:10px 20px;
+  border:0;
+  border-radius:7px;
+  text-decoration:none;
+  font-family:var(--display);
+  font-weight:600;
+  color:var(--fg);
+  background:var(--c);
+  box-shadow:
+    inset 0 -5px 0 var(--edge),
+    inset 0 2px 0 var(--hi),
+    0 0 0 1.5px var(--line),
+    0 5px 0 var(--shadow);
+  translate:var(--mx,0px) var(--my,0px);
+  transition:transform .12s ease,box-shadow .12s ease,translate .25s ease-out;
+}
+
+.btn.primary{
+  --c:var(--red);
+  color:var(--on-red);
+  box-shadow:
+    inset 0 -5px 0 rgba(0,0,0,.18),
+    inset 0 2px 0 rgba(255,255,255,.28),
+    0 5px 0 var(--shadow);
+}
+
+/* The hero card is an instruction panel: a step number and the model */
+.hero-card{
+  position:relative;
+  border-radius:14px;
+  padding:34px 28px 28px;
+}
+
+.step{
+  --c:var(--fg);
+  --sh:8px;
+  --sp:24px;
+  --sx:9px;
+  position:absolute;
+  top:-22px;
+  left:20px;
+  width:46px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  background:var(--fg);
+  color:var(--bg);
+  border-radius:6px;
+  font-family:var(--display);
+  font-size:1.4rem;
+  font-weight:700;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.14);
+}
+
+/* The wall: bricks of different lengths, seams staggered like real brickwork.
+   Only the top row shows studs; the others sit under it. */
+.build{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  grid-auto-rows:46px;
+  gap:2px;
+  max-width:340px;
+  margin:22px auto 28px;
+  padding-top:12px;
+}
+
+.brick{
+  --c:var(--red);
+  grid-column:span var(--len,1);
+  position:relative;
+  border-radius:4px;
+  background:var(--c);
+  cursor:pointer;
+  -webkit-user-select:none;user-select:none;
+  box-shadow:
+    inset 0 -5px 0 rgba(0,0,0,.17),
+    inset 0 2px 0 rgba(255,255,255,.3),
+    inset -2px 0 0 rgba(0,0,0,.07);
+}
+@media (hover:hover) and (pointer:fine){.build .brick{touch-action:none}}
+
+.build .brick.t{--sh:11px;--sp:calc(100% / var(--len,1));--sx:0px}
+
+/* Hero frame: bricks build up around the photo, bottom row first */
+.build.frame{
+  grid-template-columns:repeat(6,1fr);
+  grid-template-rows:40px repeat(4,1fr) 40px;
+  aspect-ratio:1/1;
+  max-width:320px;
+}
+.frame .brick.side{grid-column:var(--col);grid-row:var(--row) / span 2}
+.photo{
+  grid-column:2 / 6;
+  grid-row:2 / 6;
+  margin:0;
+  overflow:hidden;
+  border-radius:4px;
+  background:var(--surface-2);
+  box-shadow:inset 0 0 0 1.5px var(--line);
+}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-empty{
+  display:grid;place-items:center;height:100%;
+  font:700 4.5rem/1 var(--display);
+  color:var(--muted);opacity:.5;
+}
+
+.brick:active{transform:translateY(3px)}
+
+.r{--c:var(--red)}
+.b{--c:var(--blue)}
+.g{--c:var(--green)}
+.y{--c:var(--yellow)}
+
+.hero-note{
+  border-top:1.5px solid var(--line);
+  padding-top:16px;
+  color:var(--muted);
+}
+
+.hero-note strong{
+  display:block;
+  color:var(--fg);
+  font-family:var(--display);
+  font-size:1.35rem;
+}
+
+/* ---------- Sections ----------
+   Each section sits on its own plate: a flat coloured piece with studs. */
+
+section{
+  padding:22px 0 64px;
+  scroll-margin-top:90px;
+}
+
+.plate{
+  --c:var(--plate);
+  --sh:6px;
+  --sp:18px;
+  --sx:6px;
+  position:relative;
+  height:8px;
+  margin:0 0 44px;
+  border-radius:3px;
+  background:var(--plate);
+  box-shadow:
+    inset 0 -3px 0 rgba(0,0,0,.18),
+    inset 0 1px 0 rgba(255,255,255,.3),
+    0 3px 0 var(--shadow);
+}
+
+#about{--plate:var(--blue)}
+#projects{--plate:var(--red)}
+#experience{--plate:var(--yellow)}
+#certifications{--plate:var(--green)}
+#skills{--plate:var(--blue)}
+#contact{--plate:var(--red)}
+
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:30px;
+  margin-bottom:42px;
+}
+
+.section-title{
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+
+.section-number{
+  --c:var(--fg);
+  --sh:8px;
+  --sp:24px;
+  --sx:9px;
+  position:relative;
+  width:46px;
+  height:44px;
+  flex:none;
+  display:grid;
+  place-items:center;
+  background:var(--fg);
+  color:var(--bg);
+  border-radius:6px;
+  font-family:var(--display);
+  font-size:1.35rem;
+  font-weight:700;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.14);
+}
+
+.section-head h2{
+  font-size:clamp(2.5rem,6vw,4.3rem);
+}
+
+.lead{
+  max-width:580px;
+  color:var(--muted);
+  margin:0;
+}
+
+/* ---------- About ---------- */
+
+.about{
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:60px;
+}
+
+.about p{
+  margin:0 0 18px;
+  max-width:65ch;
+}
+
+.spec{
+  --c:var(--yellow);
+  --sx:16px;
+  position:relative;
+  margin:0;
+  border-radius:8px;
+}
+
+.spec-title{
+  padding:13px 16px;
+  background:var(--yellow);
+  color:var(--on-yellow);
+  border-radius:8px 8px 0 0;
+  font-family:var(--display);
+  font-weight:700;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.4);
+}
+
+.spec-row{
+  display:flex;
+  justify-content:space-between;
+  gap:18px;
+  padding:12px 16px;
+  border-top:1px solid var(--line);
+}
+
+.spec-row span:first-child{color:var(--muted)}
+.campus{margin:0;aspect-ratio:4/3;overflow:hidden;border-radius:0 0 8px 8px;background:var(--surface-2)}
+.campus img{display:block;width:100%;height:100%;object-fit:cover}
+.campus-empty{display:grid;place-items:center;height:100%;color:var(--muted);font-family:var(--mono)}
+.spec-row span:last-child{text-align:right}
+
+/* ---------- Projects: a brick wall, seams staggered row by row ---------- */
+
+.filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:38px;
+}
+
+.filter,.small-btn{
+  border:0;
+  background:var(--surface);
+  color:var(--fg);
+  border-radius:6px;
+  cursor:pointer;
+  font-family:var(--display);
+  font-weight:600;
+  box-shadow:inset 0 -3px 0 var(--edge),0 0 0 1.5px var(--line),0 3px 0 var(--shadow);
+  transition:transform .12s ease,box-shadow .12s ease,background-color .2s ease,color .2s ease;
+}
+
+.filter{padding:7px 16px}
+
+.projects{scroll-margin-top:120px}
+.more{display:flex;justify-content:center;margin-top:34px}
+.more-btn{padding:10px 24px;font-size:1rem}
+
+.filter.active{
+  background:var(--fg);
+  color:var(--bg);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 3px 0 var(--shadow);
+}
+
+.projects{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:30px 22px;
+}
+
+.project{
+  --k:var(--blue);
+  --ko:var(--on-blue);
+  --c:var(--k);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-height:340px;
+  padding:23px;
+  border-radius:8px;
+}
+
+.project[data-category="ml"]{--k:var(--red);--ko:var(--on-red)}
+.project[data-category="research"]{--k:var(--green);--ko:var(--on-green)}
+
+.project-top{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin:-23px -23px 20px;
+  padding:10px 23px 9px;
+  background:var(--k);
+  color:var(--ko);
+  border-radius:8px 8px 0 0;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),inset 0 2px 0 rgba(255,255,255,.28);
+}
+
+.project-kind{font-weight:600}
+
+.project h3{
+  margin-top:4px;
+  font-size:2rem;
+}
+
+.project p{
+  color:var(--muted);
+  margin:12px 0 20px;
+  max-width:60ch;
+}
+
+.tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:auto;
+  padding:0;
+  list-style:none;
+}
+
+.tags li{
+  border:1px solid var(--line);
+  background:var(--bg);
+  padding:3px 8px;
+  border-radius:5px;
+  font-family:var(--mono);
+  font-size:.68rem;
+}
+
+.project-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:20px;
+}
+
+.small-btn{
+  padding:7px 12px;
+  text-decoration:none;
+  font-size:.9rem;
+}
+
+.small-btn.primary{
+  background:var(--blue);
+  color:var(--on-blue);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 3px 0 var(--shadow);
+}
+
+/* ---------- Experience: a stack of bricks, slightly off-centre like a hand-built tower ---------- */
+
+.timeline{
+  display:grid;
+  gap:26px;
+  max-width:850px;
+}
+
+.timeline-item{
+  --c:var(--surface);
+  --k:var(--blue);
+  --ko:var(--on-blue);
+  --sx:16px;
+  position:relative;
+  display:grid;
+  grid-template-columns:150px 1fr;
+  gap:24px;
+  padding:20px;
+  border-radius:8px;
+}
+
+.timeline-item:nth-child(4n+2){--k:var(--red);--ko:var(--on-red)}
+.timeline-item:nth-child(4n+3){--k:var(--yellow);--ko:var(--on-yellow)}
+.timeline-item:nth-child(4n+4){--k:var(--green);--ko:var(--on-green)}
+.timeline-item:nth-child(even){margin-left:clamp(0px,4vw,36px)}
+
+.timeline-date{
+  align-self:start;
+  justify-self:start;
+  padding:4px 10px;
+  border-radius:5px;
+  background:var(--k);
+  color:var(--ko);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.16);
+}
+
+.timeline-item h3{font-size:1.5rem;margin-bottom:7px}
+.timeline-item p{margin:0;color:var(--muted)}
+
+/* ---------- Certifications: printed tiles (smooth, no studs) ---------- */
+
+.certs{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:22px 18px;
+}
+
+.cert{
+  position:relative;
+  display:grid;
+  gap:10px;
+  align-content:start;
+  padding:24px 22px;
+  background:var(--yellow);
+  color:var(--on-yellow);
+  border-radius:10px;
+  box-shadow:
+    inset 0 -6px 0 rgba(0,0,0,.14),
+    inset 0 2px 0 rgba(255,255,255,.4),
+    0 6px 0 var(--shadow);
+}
+
+.cert::before{
+  content:"";
+  position:absolute;
+  inset:9px;
+  border:1.5px dashed rgba(27,21,0,.35);
+  border-radius:6px;
+  pointer-events:none;
+}
+
+.cert-shot{
+  margin:0 0 4px;
+  aspect-ratio:10/7;
+  overflow:hidden;
+  border-radius:5px;
+  background:#fff;
+  box-shadow:0 0 0 1.5px rgba(27,21,0,.25),0 3px 0 rgba(0,0,0,.12);
+}
+.cert-shot{display:block;cursor:zoom-in}
+.cert-shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+@media (hover:hover){.cert-shot:hover img{transform:scale(1.03)}}
+.dlg.zoom{width:min(1100px,calc(100vw - 28px))}
+.dlg.zoom .dlg-body{padding:14px}
+.zoom img{display:block;width:100%;height:auto;border-radius:4px}
+.cert-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;opacity:.8}
+.cert .project-actions{margin-top:4px}
+
+.cert h3{font-size:1.4rem}
+.cert p{margin:0}
+
+.cert .tags li{
+  background:rgba(255,255,255,.55);
+  border-color:rgba(27,21,0,.25);
+  color:var(--on-yellow);
+}
+
+/* ---------- Skills: coloured bricks holding smaller white ones ---------- */
+
+.skills{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:30px 18px;
+}
+
+.skill-group{
+  --sx:14px;
+  position:relative;
+  padding:22px 20px 26px;
+  background:var(--c);
+  color:var(--on);
+  border-radius:8px;
+  box-shadow:
+    inset 0 -7px 0 rgba(0,0,0,.16),
+    inset 0 2px 0 rgba(255,255,255,.28),
+    0 6px 0 var(--shadow);
+}
+
+.skill-group h3{
+  font-size:1.3rem;
+  margin-bottom:15px;
+}
+
+.skill-group ul{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+
+.skill-group li{
+  padding:5px 9px;
+  border-radius:5px;
+  background:var(--surface);
+  color:var(--fg);
+  font-size:.85rem;
+  box-shadow:0 2px 0 rgba(0,0,0,.22);
+}
+
+/* ---------- Contact ---------- */
+
+.contact{
+  display:grid;
+  grid-template-columns:1fr .8fr;
+  gap:60px;
+  align-items:end;
+}
+
+.contact h2{
+  font-size:clamp(3rem,8vw,6.5rem);
+}
+
+.contact .hl{margin:.1em 0}
+
+.channels{
+  display:grid;
+  gap:22px;
+}
+
+.channel{
+  --c:var(--surface);
+  --sh:8px;
+  --sx:12px;
+  position:relative;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:14px 16px;
+  border-radius:8px;
+}
+
+.channel a{
+  text-decoration:none;
+  font-weight:600;
+  overflow-wrap:anywhere;
+  text-align:right;
+}
+
+/* Footer: the baseplate everything is built on */
+footer{
+  padding-top:30px;
+  color:var(--muted);
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+footer .plate{
+  --plate:var(--green);
+  flex:0 0 100%;
+  height:10px;
+  margin:0 0 6px;
+}
+
+[hidden]{display:none!important}
+
+/* ---------- Responsive ---------- */
+
+@media (min-width:901px){
+  .projects{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .project{grid-column:span var(--span,6)}
+}
+
+@media (max-width:900px){
+  .hero,
+  .about,
+  .contact{
+    grid-template-columns:1fr;
+  }
+
+  .hero{
+    min-height:auto;
+    padding-top:65px;
+  }
+
+  .skills{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (max-width:700px){
+  body{font-size:16px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+
+  .nav{
+    order:5;
+    width:100%;
+    margin:0;
+  }
+
+  .top-row{gap:10px}
+  .brand{margin-right:auto}
+
+  .hero{
+    padding:55px 0 70px;
+    gap:45px;
+  }
+
+  .hero h1{font-size:clamp(3.3rem,17vw,5.3rem)}
+  .hero-copy{font-size:1.05rem}
+
+  section{padding:18px 0 48px;scroll-margin-top:125px}
+  .plate{margin-bottom:32px}
+
+  .section-head{
+    display:block;
+    margin-bottom:30px;
+  }
+
+  .lead{margin-top:15px}
+
+  .projects{
+    grid-template-columns:1fr;
+  }
+
+  .timeline-item{
+    grid-template-columns:1fr;
+    gap:9px;
+  }
+
+  .skills{
+    grid-template-columns:1fr;
+  }
+
+  .contact{gap:35px}
+  .channel{align-items:flex-start;flex-direction:column}
+  .channel a{text-align:left}
+}
+
+/* ---------- Motion ----------
+   One idea: things are bricks, so they fall and click into place.
+   Only blocks move. Text never does. Everything uses transform only. */
+
+@keyframes drop{
+  0%{opacity:0;transform:translateY(-46px);animation-timing-function:cubic-bezier(.5,0,1,.7)}
+  12%{opacity:1}
+  55%{transform:translateY(0);animation-timing-function:cubic-bezier(0,.4,.5,1)}
+  72%{transform:translateY(-4px);animation-timing-function:cubic-bezier(.5,0,1,.6)}
+  100%{transform:none}
+}
+
+@keyframes settle{
+  0%{transform:translateY(-16px);animation-timing-function:cubic-bezier(.5,0,1,.7)}
+  58%{transform:translateY(1.5px);animation-timing-function:cubic-bezier(0,.4,.5,1)}
+  78%{transform:translateY(-1px);animation-timing-function:ease-in}
+  100%{transform:none}
+}
+
+
+@media (hover:hover){
+  .btn:hover{
+    transform:translateY(-2px);
+    box-shadow:
+      inset 0 -5px 0 var(--edge),
+      inset 0 2px 0 var(--hi),
+      0 0 0 1.5px var(--line),
+      0 7px 0 var(--shadow);
+  }
+  .btn.primary:hover{
+    box-shadow:
+      inset 0 -5px 0 rgba(0,0,0,.18),
+      inset 0 2px 0 rgba(255,255,255,.28),
+      0 7px 0 var(--shadow);
+  }
+  .small-btn:hover,.filter:hover,.theme:hover{transform:translateY(-1px)}
+}
+
+.btn:active,.btn.primary:active{
+  transform:translateY(5px);
+  box-shadow:inset 0 -2px 0 var(--edge),0 0 0 1.5px var(--line),0 0 0 var(--shadow);
+}
+.small-btn:active,.filter:active,.theme:active{transform:translateY(3px);box-shadow:0 0 0 1.5px var(--line),0 0 0 var(--shadow)}
+
+
+/* ---------- Interaction extras ----------
+   Pointer effects only run with a mouse (see the media query) and never with reduced motion. */
+
+.to-top{
+  --c:var(--yellow);--sh:7px;--sp:19px;--sx:7px;
+  position:fixed;
+  right:max(16px,env(safe-area-inset-right));
+  bottom:max(18px,env(safe-area-inset-bottom));
+  z-index:15;
+  width:52px;height:42px;
+  border:0;border-radius:6px;
+  background:var(--c);
+  color:var(--on-yellow);
+  font:700 1.25rem/1 var(--display);
+  cursor:pointer;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.3),0 4px 0 var(--shadow);
+  opacity:0;visibility:hidden;
+  transform:translateY(22px);
+  transition:opacity .2s ease,transform .28s ease,visibility 0s .28s;
+}
+.to-top.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.to-top:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 1px 0 var(--shadow)}
+.to-top::before,.to-top::after{
+  content:"";position:absolute;
+  left:var(--sx);right:var(--sx);
+  top:calc(var(--sh) * -1 + 1px);height:var(--sh);
+  pointer-events:none;
+  -webkit-mask-position:50% 0;mask-position:50% 0;
+  -webkit-mask-size:var(--sp) 100%;mask-size:var(--sp) 100%;
+  -webkit-mask-repeat:space;mask-repeat:space;
+}
+.to-top::before{-webkit-mask-image:var(--m-body);mask-image:var(--m-body)}
+.to-top::after{-webkit-mask-image:var(--m-top);mask-image:var(--m-top)}
+@supports ((mask-image:none) or (-webkit-mask-image:none)){
+  .to-top::before,.to-top::after{background:var(--c)}
+}
+@supports (color:color-mix(in srgb,red,blue)){
+  .to-top::before{background:color-mix(in srgb,var(--c) 80%,#000)}
+  .to-top::after{background:color-mix(in srgb,var(--c) 88%,#fff)}
+}
+
+.shot{
+  margin:0 0 16px;
+  aspect-ratio:2/1;
+  overflow:hidden;
+  border-radius:5px;
+  background:var(--surface-2);
+  box-shadow:inset 0 0 0 1.5px var(--line),0 3px 0 var(--edge);
+}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.dlg-body .shot{margin:0 0 18px}
+
+.project.has-detail{cursor:pointer}
+
+.dlg{
+  --k:var(--blue);--ko:var(--on-blue);
+  width:min(640px,calc(100vw - 28px));
+  max-height:calc(100dvh - 28px);
+  padding:0;border:0;border-radius:8px;
+  position:relative;
+  overflow:auto;
+  background:var(--surface);color:var(--fg);
+  box-shadow:0 0 0 1.5px var(--line),0 8px 0 var(--shadow);
+}
+.dlg[data-category="ml"]{--k:var(--red);--ko:var(--on-red)}
+.dlg[data-category="research"]{--k:var(--green);--ko:var(--on-green)}
+.dlg-top{
+  position:sticky;top:0;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:9px 12px 9px 23px;
+  background:var(--k);color:var(--ko);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),inset 0 2px 0 rgba(255,255,255,.28);
+}
+.dlg-close{
+  width:34px;height:34px;border:0;border-radius:6px;
+  background:rgba(255,255,255,.22);color:inherit;
+  font-size:1rem;line-height:1;cursor:pointer;
+}
+.dlg-close:focus-visible{outline-color:var(--ko)}
+.dlg-body{padding:22px 23px 26px}
+.dlg-body h3{font-size:2rem}
+.dlg-body .detail-text{margin-top:14px}
+.dlg-body h4{margin:20px 0 6px;font-family:var(--display);font-size:1.05rem}
+.dlg-body p,.dlg-body li{color:var(--muted);max-width:62ch}
+.dlg-body p{margin:12px 0 0}
+.dlg-body ul{margin:8px 0 0;padding-left:20px}
+.dlg-body .tags{margin-top:22px;padding:0}
+html.lock{overflow:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+
+html.theme-anim,
+html.theme-anim *{
+  transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease!important;
+}
+
+/* ---------- Next.js version: modal layer for the project and certificate pop-ups ---------- */
+.modal{
+  position:fixed;inset:0;z-index:40;
+  display:grid;place-items:center;
+  padding:14px;
+}
+.modal-bg{position:absolute;inset:0;background:rgba(8,14,34,.6)}
+.modal .dlg{z-index:1}
+.project{will-change:auto}
+.brick.dragging{cursor:grabbing;z-index:5}
