@@ -67,6 +67,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${fredoka.variable} ${figtree.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Without JavaScript nothing can animate in, so show everything */}
+        <noscript>
+          <style>{`.wi,.project,.timeline-item{transform:none!important;opacity:1!important}.plate{clip-path:none!important}`}</style>
+        </noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       </head>
       <body>{children}</body>

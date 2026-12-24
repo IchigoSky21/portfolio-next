@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { m, useAnimationControls, useReducedMotion } from "motion/react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { m, useReducedMotion } from "motion/react";
 import { site } from "@/content/profile";
+import { useFinePointer } from "./tilt";
 
 type Color = "r" | "y" | "b" | "g";
 const PALETTE: Color[] = ["r", "y", "b", "g"];
@@ -22,45 +23,31 @@ const BRICKS: { color: Color; len?: number; col?: number; row?: number; studs?: 
   { color: "g", len: 2, delay: 0.28 },
 ];
 
-export function useFinePointer() {
-  const [fine, setFine] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(hover:hover) and (pointer:fine)");
-    const on = () => setFine(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return fine;
-}
-
 function Brick({ b, fine }: { b: (typeof BRICKS)[number]; fine: boolean }) {
   const reduce = useReducedMotion();
   const [color, setColor] = useState<Color>(b.color);
-  const controls = useAnimationControls();
 
   const side = b.col !== undefined;
   const style = (side ? { "--col": b.col, "--row": b.row } : { "--len": b.len }) as unknown as CSSProperties;
 
-  useEffect(() => {
-    if (reduce) {
-      controls.set({ y: 0, opacity: 1 });
-      return;
-    }
-    controls.start({
-      y: 0,
-      opacity: 1,
-      transition: {
-        y: { type: "spring", stiffness: 420, damping: 15, mass: 0.9, delay: b.delay },
-        opacity: { duration: 0.12, delay: b.delay },
-      },
-    });
-  }, [controls, reduce, b.delay]);
+  // Declarative on purpose: Motion's features load after the page, and a start() call made
+  // before that would be lost, leaving the brick invisible.
+  const [taps, setTaps] = useState(0);
+  const land = {
+    y: 0,
+    opacity: 1,
+    transition: {
+      y: { type: "spring" as const, stiffness: 420, damping: 15, mass: 0.9, delay: b.delay },
+      opacity: { duration: 0.12, delay: b.delay },
+    },
+  };
+  // Tiny height change per tap so every tap counts as a new animation
+  const hop = { y: [0, -9 - (taps % 2) * 0.1, 2, 0], opacity: 1, transition: { duration: 0.34, ease: "easeOut" as const } };
 
   // Tap: swap colour and give a small hop, like pressing a real brick
   const onTap = () => {
     setColor((c) => PALETTE[(PALETTE.indexOf(c) + 1) % PALETTE.length]);
-    if (!reduce) controls.start({ y: [0, -9, 2, 0], transition: { duration: 0.34, ease: "easeOut" } });
+    setTaps((n) => n + 1);
   };
 
   return (
@@ -69,7 +56,7 @@ function Brick({ b, fine }: { b: (typeof BRICKS)[number]; fine: boolean }) {
       className={`brick ${color}${b.studs ? " t" : ""}${side ? " side" : ""}`}
       style={style}
       initial={reduce ? false : { y: -150, opacity: 0 }}
-      animate={controls}
+      animate={taps && !reduce ? hop : land}
       onTap={onTap}
       tabIndex={-1}
       drag={fine && !reduce}
@@ -117,6 +104,20 @@ function useMagnet<T extends HTMLElement>(enabled: boolean) {
   return ref;
 }
 
+// Headline words rise in turn. CSS only, so the first screen never waits for JavaScript.
+function Words({ text, from }: { text: string; from: number }) {
+  return text.split(" ").map((w, i) => (
+    <Fragment key={i}>
+      {i > 0 && " "}
+      <span className="w">
+        <span className="wi" style={{ animationDelay: `${(from + i) * 0.08}s` }}>
+          {w}
+        </span>
+      </span>
+    </Fragment>
+  ));
+}
+
 export function Hero() {
   const fine = useFinePointer();
   const reduce = useReducedMotion();
@@ -128,7 +129,7 @@ export function Hero() {
     <section className="hero" id="home" style={{ borderTop: 0 }}>
       <div>
         <h1>
-          Building <span className="hl">software</span> piece by piece.
+          <Words text="Building" from={0} /> <span className="hl">software</span> <Words text="piece by piece." from={2} />
         </h1>
 
         <p className="hero-copy">

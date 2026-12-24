@@ -1,10 +1,10 @@
-// Everything else on the page: experience, certifications, skills, contact links.
+// Everything else on the page: experience, credentials, skills, contact links.
 
 export const site = {
   name: "IchigoSky21",
   fullName: "Haposan Emmanuel Tobias",
   // Change this to your real address after the first Vercel deploy (used for link previews)
-  url: "https://portfolio-next.vercel.app",
+  url: "https://portfolio-next-hazel-eta.vercel.app",
   email: "hetobias05@gmail.com",
   github: "https://github.com/IchigoSky21",
   linkedin: "https://www.linkedin.com/in/haposan-emmanuel-tobias-903b77325",
@@ -23,7 +23,7 @@ export const experience = [
   {
     when: "Team projects",
     title: "Machine Learning, CV & NLP Teamwork",
-    text: "Worked in student teams on MindScan (NLP), Pothole Detection (computer vision), and Fraud Detection (machine learning), using classical pipelines such as TF-IDF with Logistic Regression, HOG/LBP with SVM, and Random Forest. The fraud detection model ships as a Streamlit app.",
+    text: "Worked in student teams on HearSight (speech recognition), an informal-Indonesian RAG study (deep learning), MindScan (NLP), Pothole Detection (computer vision), and Fraud Detection (machine learning), from classical pipelines such as TF-IDF, HOG/LBP with SVM, and Random Forest to fine-tuned Whisper and IndoBART models.",
   },
   {
     when: "Research",
@@ -38,13 +38,13 @@ export const experience = [
   {
     when: "Self-directed",
     title: "Independent Web Development",
-    text: "Designed, built, and deployed web apps and PWAs on my own, including GIFTo, Citation Generator, TokoKita, and Birthday Card Generator, using vanilla JavaScript, public APIs, and free-tier hosting.",
+    text: "Designed, built, and deployed web apps and PWAs on my own, including Miscipher, GIFTo, Citation Generator, Kata Harian, and Birthday Card Generator, using vanilla JavaScript, Svelte, public APIs, and free-tier hosting.",
   },
 ];
 
 // Newest first. image: one uncropped certificate image (about 1600px wide) in public/images/certs/.
 // verify: only for a link anyone can open.
-export type Certification = {
+export type Credential = {
   title: string;
   issuer: string;
   date: string; // YYYY-MM-DD
@@ -54,7 +54,7 @@ export type Certification = {
   verify?: string;
 };
 
-export const certifications: Certification[] = [
+export const credentials: Credential[] = [
   {
     title: "Power BI for Beginners",
     issuer: "Simplilearn SkillUp",

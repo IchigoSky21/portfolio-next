@@ -7,7 +7,7 @@ const LINKS = [
   { id: "about", label: "About" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
-  { id: "certifications", label: "Certifications" },
+  { id: "credentials", label: "Credentials" },
   { id: "skills", label: "Skills" },
   { id: "contact", label: "Contact" },
 ];

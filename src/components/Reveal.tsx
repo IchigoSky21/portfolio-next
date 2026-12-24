@@ -1,9 +1,9 @@
 "use client";
 
 import { m, type HTMLMotionProps } from "motion/react";
+import { useTilt } from "./tilt";
 
-// Bricks "settle" into place as they scroll into view: a short drop with a small spring.
-// Text inside never moves on its own; the whole block does.
+// Bricks "settle" into place as they scroll into view: a short drop with a small spring
 export const settle = {
   hidden: { y: -16 },
   shown: (i: number = 0) => ({
@@ -30,4 +30,10 @@ export function Reveal({ as = "div", index = 0, children, ...rest }: RevealProps
       {children}
     </Comp>
   );
+}
+
+// A Reveal block that also leans toward the mouse
+export function TiltCard({ max, style, ...rest }: RevealProps & { max?: number }) {
+  const tilt = useTilt(max);
+  return <Reveal {...rest} {...tilt.handlers} style={{ ...style, ...tilt.style }} />;
 }

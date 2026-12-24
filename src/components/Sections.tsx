@@ -1,8 +1,17 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { experience, site, skills } from "@/content/profile";
-import { Reveal } from "./Reveal";
+import { site, skills } from "@/content/profile";
+import type { GitHubData } from "@/lib/github";
+import { Plate } from "./Plate";
+import { Reveal, TiltCard } from "./Reveal";
 import { SectionHead } from "./SectionHead";
+import { Headline, ScrollText } from "./Text";
+
+const ABOUT = [
+  "I'm studying Software Engineering, with a particular interest in where software development meets artificial intelligence.",
+  "I enjoy turning real problems into apps people can actually use, from web utilities and AI-powered apps to machine learning experiments.",
+  "My principle is simple: **it doesn't have to be complicated to be useful.**",
+];
 
 export function About() {
   return (
@@ -13,18 +22,9 @@ export function About() {
         lead="A little context on who I am, what I'm studying, and the kind of software I want to build."
       />
       <div className="about">
-        <div>
-          <p>I&apos;m studying Software Engineering, with a particular interest in where software development meets artificial intelligence.</p>
-          <p>
-            I enjoy turning real problems into apps people can actually use, from web utilities and AI-powered apps to
-            machine learning experiments.
-          </p>
-          <p>
-            My principle is simple: <strong>it doesn&apos;t have to be complicated to be useful.</strong>
-          </p>
-        </div>
+        <ScrollText paragraphs={ABOUT} />
 
-        <Reveal className="spec">
+        <TiltCard className="spec" max={5}>
           <div className="spec-title">BINUS University</div>
           <figure className="campus">
             {site.campusPhoto ? (
@@ -33,26 +33,7 @@ export function About() {
               <div className="campus-empty">Campus photo</div>
             )}
           </figure>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-export function Experience() {
-  return (
-    <section id="experience">
-      <SectionHead n={4} title="Experience" lead="My learning journey and the experience I've gained so far." />
-      <div className="timeline">
-        {experience.map((e, i) => (
-          <Reveal as="article" className="timeline-item" key={e.title} index={i}>
-            <div className="timeline-date mono">{e.when}</div>
-            <div>
-              <h3>{e.title}</h3>
-              <p>{e.text}</p>
-            </div>
-          </Reveal>
-        ))}
+        </TiltCard>
       </div>
     </section>
   );
@@ -64,7 +45,7 @@ export function Skills() {
       <SectionHead n={6} title="Skills" lead="Technologies I've used hands-on in the projects above." />
       <div className="skills">
         {skills.map((s, i) => (
-          <Reveal
+          <TiltCard
             className="skill-group"
             key={s.group}
             index={i}
@@ -76,14 +57,14 @@ export function Skills() {
                 <li key={it}>{it}</li>
               ))}
             </ul>
-          </Reveal>
+          </TiltCard>
         ))}
       </div>
     </section>
   );
 }
 
-export function Contact() {
+export function Contact({ github }: { github?: GitHubData | null }) {
   const channels = [
     { label: "GitHub", href: site.github, text: "github.com/IchigoSky21 ↗", external: true },
     { label: "Email", href: `mailto:${site.email}`, text: site.email, external: false },
@@ -91,12 +72,10 @@ export function Contact() {
   ];
   return (
     <section id="contact">
-      <div className="plate" aria-hidden="true" />
+      <Plate />
       <div className="contact">
         <div>
-          <h2>
-            Let&apos;s <span className="hl">build</span> something useful.
-          </h2>
+          <Headline parts={["Let's", { brick: "build" }, "something useful."]} />
           <p className="lead" style={{ marginTop: 25 }}>
             Open to internships, project collaboration, and conversations about software engineering and AI.
           </p>
@@ -108,6 +87,12 @@ export function Contact() {
               <a href={c.href} {...(c.external ? { target: "_blank", rel: "noopener" } : {})}>
                 {c.text}
               </a>
+              {c.label === "GitHub" && github && (
+                <small className="gh-activity">
+                  {github.publicRepos ? `${github.publicRepos} public repos, ` : ""}
+                  {github.totalCommits} commits across the projects above
+                </small>
+              )}
             </Reveal>
           ))}
         </div>
@@ -119,7 +104,7 @@ export function Contact() {
 export function Footer() {
   return (
     <footer className="wrap mono">
-      <div className="plate" aria-hidden="true" />
+      <Plate />
       <span>© 2026 IchigoSky21</span>
       <span>Built piece by piece with Next.js and Motion.</span>
     </footer>

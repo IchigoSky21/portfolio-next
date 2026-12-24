@@ -1,16 +1,33 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { AnimatePresence, LayoutGroup, m, useReducedMotion, useSpring } from "motion/react";
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
+import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
 import { FILTERS, PROJECT_LIMIT, projects, type Category, type Project } from "@/content/projects";
+import type { RepoStats } from "@/lib/github";
 import { Modal } from "./Modal";
 import { SectionHead } from "./SectionHead";
-import { useFinePointer } from "./Hero";
+import { useTilt } from "./tilt";
 
 // Cards get different widths and the seams shift row by row, like brickwork (wide screens only)
 const SPANS = [7, 5, 5, 7];
 const spanFor = (i: number, count: number) => (i === count - 1 && i % 2 === 0 ? 7 : SPANS[i % 4]);
+
+// Live numbers from GitHub: your commits, main language, and stars once there are any
+function RepoLine({ s }: { s?: RepoStats }) {
+  if (!s || (!s.commits && !s.language)) return null;
+  return (
+    <div className="repo-stats mono">
+      {s.commits !== null && (
+        <span>
+          {s.commits} {s.commits === 1 ? "commit" : "commits"} by me
+        </span>
+      )}
+      {s.language && <span>{s.language}</span>}
+      {s.stars > 0 && <span title="GitHub stars">★ {s.stars}</span>}
+    </div>
+  );
+}
 
 const spring = { type: "spring" as const, stiffness: 420, damping: 32 };
 
@@ -19,48 +36,32 @@ function Card({
   number,
   span,
   index,
-  tilt,
+  stats,
   onOpen,
 }: {
   p: Project;
+  stats?: RepoStats;
   number: number;
   span: number;
   index: number;
-  tilt: boolean;
   onOpen: (p: Project) => void;
 }) {
   const reduce = useReducedMotion();
-  const rx = useSpring(0, { stiffness: 260, damping: 20 });
-  const ry = useSpring(0, { stiffness: 260, damping: 20 });
-  const ref = useRef<HTMLElement>(null);
-
-  // Mouse-only tilt toward the pointer
-  const onMove = (e: PointerEvent) => {
-    if (!tilt || e.pointerType !== "mouse" || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    ry.set(((e.clientX - r.left) / r.width - 0.5) * 6);
-    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 4);
-  };
-  const onLeave = () => {
-    rx.set(0);
-    ry.set(0);
-  };
+  const tilt = useTilt(span > 6 ? 4 : 5);
 
   return (
     <m.article
-      ref={ref}
       layout={!reduce}
       layoutId={`card-${p.slug}`}
       className="project has-detail"
       data-category={p.category}
-      style={{ "--span": span, rotateX: rx, rotateY: ry, transformPerspective: 900, borderRadius: 8 } as CSSProperties}
+      style={{ "--span": span, ...tilt.style, borderRadius: 8 } as CSSProperties}
       initial={reduce ? false : { y: -16, opacity: 0 }}
       whileInView={{ y: 0, opacity: 1 }}
       viewport={{ once: true, amount: 0.05 }}
       exit={reduce ? undefined : { opacity: 0, scale: 0.94, transition: { duration: 0.15 } }}
       transition={{ ...spring, delay: Math.min(index, 5) * 0.05 }}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
+      {...tilt.handlers}
       onClick={(e) => {
         if (!(e.target as HTMLElement).closest("a,button")) onOpen(p);
       }}
@@ -78,6 +79,7 @@ function Card({
 
       <h3>{p.title}</h3>
       <p>{p.summary}</p>
+      <RepoLine s={stats} />
 
       <ul className="tags">
         {p.tags.map((t) => (
@@ -94,9 +96,8 @@ function Card({
   );
 }
 
-export function Projects() {
+export function Projects({ stats = {} }: { stats?: Record<string, RepoStats> }) {
   const reduce = useReducedMotion();
-  const fine = useFinePointer();
   const [category, setCategory] = useState<"all" | Category>("all");
   const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState<Project | null>(null);
@@ -135,7 +136,7 @@ export function Projects() {
                 number={projects.indexOf(p) + 1}
                 span={spanFor(i, visible.length)}
                 index={i}
-                tilt={fine && !reduce && !open}
+                stats={stats[p.slug]}
                 onOpen={setOpen}
               />
             ))}
@@ -168,6 +169,7 @@ export function Projects() {
                 </figure>
               )}
               <h3>{open.title}</h3>
+              <RepoLine s={stats[open.slug]} />
               <p>{open.detail.about}</p>
               {open.detail.highlights && (
                 <>

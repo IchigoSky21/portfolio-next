@@ -3,30 +3,30 @@
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
-import { certifications, type Certification } from "@/content/profile";
+import { credentials, type Credential } from "@/content/profile";
 import { Modal } from "./Modal";
-import { Reveal } from "./Reveal";
+import { TiltCard } from "./Reveal";
 import { SectionHead } from "./SectionHead";
 
 const monthYear = (d: string) =>
   new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-export function Certifications() {
-  const [open, setOpen] = useState<Certification | null>(null);
+export function Credentials() {
+  const [open, setOpen] = useState<Credential | null>(null);
   const close = useCallback(() => setOpen(null), []);
 
   return (
-    <section id="certifications">
+    <section id="credentials">
       <SectionHead
         n={5}
-        title="Certifications"
-        lead="Certifications I have completed so far. More will be added as I keep learning."
+        title="Credentials"
+        lead="Certificates I have earned so far. More will be added as I keep learning."
       />
 
       <LayoutGroup>
         <div className="certs">
-          {certifications.map((c, i) => (
-            <Reveal as="article" className="cert" key={c.title} index={i}>
+          {credentials.map((c, i) => (
+            <TiltCard as="article" className="cert" key={c.title} index={i}>
               <m.button
                 type="button"
                 layoutId={`cert-${c.image}`}
@@ -50,7 +50,7 @@ export function Certifications() {
                   </a>
                 </div>
               )}
-            </Reveal>
+            </TiltCard>
           ))}
         </div>
 

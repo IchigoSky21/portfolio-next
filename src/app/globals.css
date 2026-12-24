@@ -119,7 +119,7 @@ h1,h2,h3{
   --m-top:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 10'%3E%3Cellipse cx='14' cy='3.6' rx='8' ry='3.6'/%3E%3C/svg%3E");
 }
 
-.project,.timeline-item,.spec,.skill-group,.channel,.section-number,.step,.btn,.hl,.plate,.build .brick.t{
+.project,.timeline-item,.spec,.skill-group,.channel,.section-number,.step,.btn,.hl,.plate,:is(.build,.tower) .brick.t{
   --sh:10px;
   --sp:28px;
   --sx:12px;
@@ -135,7 +135,7 @@ h1,h2,h3{
 .btn::before,.btn::after,
 .hl::before,.hl::after,
 .plate::before,.plate::after,
-.build .brick.t::before,.build .brick.t::after{
+:is(.build,.tower) .brick.t::before,:is(.build,.tower) .brick.t::after{
   content:"";
   position:absolute;
   left:var(--sx);
@@ -149,12 +149,12 @@ h1,h2,h3{
 }
 
 .project::before,.timeline-item::before,.spec::before,.skill-group::before,.channel::before,
-.section-number::before,.step::before,.btn::before,.hl::before,.plate::before,.build .brick.t::before{
+.section-number::before,.step::before,.btn::before,.hl::before,.plate::before,:is(.build,.tower) .brick.t::before{
   -webkit-mask-image:var(--m-body);mask-image:var(--m-body);
 }
 
 .project::after,.timeline-item::after,.spec::after,.skill-group::after,.channel::after,
-.section-number::after,.step::after,.btn::after,.hl::after,.plate::after,.build .brick.t::after{
+.section-number::after,.step::after,.btn::after,.hl::after,.plate::after,:is(.build,.tower) .brick.t::after{
   -webkit-mask-image:var(--m-top);mask-image:var(--m-top);
 }
 
@@ -170,19 +170,19 @@ h1,h2,h3{
   .btn::before,.btn::after,
   .hl::before,.hl::after,
   .plate::before,.plate::after,
-  .build .brick.t::before,.build .brick.t::after{
+  :is(.build,.tower) .brick.t::before,:is(.build,.tower) .brick.t::after{
     background:var(--c);
   }
 }
 
 @supports (color:color-mix(in srgb,red,blue)){
   .project::before,.timeline-item::before,.spec::before,.skill-group::before,.channel::before,
-  .section-number::before,.step::before,.btn::before,.hl::before,.plate::before,.build .brick.t::before{
+  .section-number::before,.step::before,.btn::before,.hl::before,.plate::before,:is(.build,.tower) .brick.t::before{
     background:color-mix(in srgb,var(--c) 80%,#000);
   }
 
   .project::after,.timeline-item::after,.spec::after,.skill-group::after,.channel::after,
-  .section-number::after,.step::after,.btn::after,.hl::after,.plate::after,.build .brick.t::after{
+  .section-number::after,.step::after,.btn::after,.hl::after,.plate::after,:is(.build,.tower) .brick.t::after{
     background:color-mix(in srgb,var(--c) 88%,#fff);
   }
 }
@@ -328,7 +328,6 @@ h1,h2,h3{
   letter-spacing:-.04em;
 }
 
-.hero h1 span{display:block}
 
 /* A word set on its own brick */
 .hl{
@@ -462,7 +461,7 @@ h1,h2,h3{
 }
 @media (hover:hover) and (pointer:fine){.build .brick{touch-action:none}}
 
-.build .brick.t{--sh:11px;--sp:calc(100% / var(--len,1));--sx:0px}
+:is(.build,.tower) .brick.t{--sh:11px;--sp:calc(100% / var(--len,1));--sx:0px}
 
 /* Hero frame: bricks build up around the photo, bottom row first */
 .build.frame{
@@ -535,7 +534,7 @@ section{
 #about{--plate:var(--blue)}
 #projects{--plate:var(--red)}
 #experience{--plate:var(--yellow)}
-#certifications{--plate:var(--green)}
+#credentials{--plate:var(--green)}
 #skills{--plate:var(--blue)}
 #contact{--plate:var(--red)}
 
@@ -1170,3 +1169,36 @@ html.theme-anim *{
 .modal .dlg{z-index:1}
 .project{will-change:auto}
 .brick.dragging{cursor:grabbing;z-index:5}
+
+/* Live GitHub numbers */
+.repo-stats{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-2px 0 14px;font-size:.78rem;color:var(--muted)}
+.dlg-body .repo-stats{margin:8px 0 0}
+.channel:has(.gh-activity){flex-wrap:wrap}
+.gh-activity{flex-basis:100%;margin-top:-6px;text-align:right;color:var(--muted);font-size:.84rem}
+@media (max-width:700px){.gh-activity{flex-basis:auto;margin-top:-4px;text-align:left}}
+
+/* ---------- Text and scroll motion ---------- */
+
+/* Each word sits behind an edge and rises into view; the padding keeps descenders from being cut */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .06em .16em;margin:-.08em -.06em -.16em}
+.wi{display:inline-block}
+.hero h1 .wi{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+.hero h1 .hl{animation:drop .6s .14s backwards}
+@keyframes rise{from{transform:translateY(115%)}}
+
+.scroll-text span{color:var(--muted);transition:color .3s}
+.scroll-text span.lit{color:var(--fg)}
+
+.tower{display:none}
+@media (min-width:1080px){
+  .timeline-row{display:grid;grid-template-columns:minmax(0,850px) 1fr;gap:56px}
+  .tower{display:block;position:sticky;top:calc(100vh - 380px);align-self:start;width:168px;justify-self:end}
+  .tower-stack{position:relative;height:230px}
+  .tower .brick.t{--sh:9px;--sp:28px;--sx:0px;position:absolute;height:38px;min-height:0;cursor:default}
+  .tower-base{height:10px;border-radius:3px;background:var(--line);box-shadow:0 3px 0 var(--shadow)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .wi{transform:none!important;opacity:1!important}
+  .plate{clip-path:none!important}
+}
