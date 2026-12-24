@@ -56,6 +56,14 @@ export type Credential = {
 
 export const credentials: Credential[] = [
   {
+    title: "Gemini Certified University Student",
+    issuer: "Google for Education",
+    date: "2026-12-24",
+    image: "/images/certs/gemini-student.webp",
+    width: 1600,
+    height: 1236,
+  },
+  {
     title: "Power BI for Beginners",
     issuer: "Simplilearn SkillUp",
     date: "2026-12-05",

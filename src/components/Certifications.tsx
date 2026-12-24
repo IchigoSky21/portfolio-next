@@ -36,7 +36,7 @@ export function Credentials() {
                 onClick={() => setOpen(c)}
                 style={{ borderRadius: 5 }}
               >
-                <Image src={c.image} alt={`${c.title} certificate`} width={c.width} height={c.height} sizes="(max-width: 700px) 92vw, 280px" />
+                <Image src={c.image} alt={`${c.title} certificate`} width={c.width} height={c.height} sizes="(max-width: 700px) 92vw, 340px" />
               </m.button>
               <div className="cert-meta mono">
                 <span>{c.issuer}</span>
